@@ -32,7 +32,7 @@
         "jasmine": "^7.1.0",
         "typescript": "^7.1.2"
     },
-    "license": "SEE LICENSE IN LICENSE.md",
+    "license": "MIT",
     "scripts": {
         "lint": "eslint .",
         "test": "jasmine && npm run lint && npm run test:types",
