@@ -67,3 +67,22 @@ Continuing the example, you look up the chance of "qu" starting a word and find 
 Next you look up "quo" and get 0.0267, "uot" has 0.282, "ote" gets 0.1095 and finally "te" at the end of the word to get 0.1678.
 
 What you do with these odds is up to you.  The algorithm inside will figure out the chance that it could guess your letter (chance), then give you a worse weight when it's more likely that your password would get guessed (1 - chance).  Finally, the charset size is deduced, depending on what you have entered for a password and we get to know the approximate score ((1 - chance) * charset).  Finally, with the score we determine how many bits it takes to represent it (log2(score)) and we have the number of bits of entropy your password simulates.  We can't measure it exactly, but this is a reasonably close guess.
+
+
+`trigraphs-es.json`
+-------------------
+
+The same for Spanish, made from the Spanish sentences of [Tatoeba](https://tatoeba.org/en/downloads), exported on 2026-12-19. The sentences are by the Tatoeba contributors and licensed under [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/deed.en). The table has only frequencies and no sentences. Please keep this credit when you distribute the file.
+
+    curl -O https://downloads.tatoeba.org/exports/per_language/spa/spa_sentences.tsv.bz2
+    bzcat spa_sentences.tsv.bz2 | util/build-trigraphs.js --format=tatoeba --alphabet=abcdefghijklmnopqrstuvwxyzáéíóúüñ > data/trigraphs-es.json
+
+It has no digits, and leaves out values below 10.
+
+
+Making a table
+--------------
+
+`util/build-trigraphs.js`, in the Git repository, makes a table from plain text, Tatoeba sentences or Google Books 1-grams. Run it without arguments for its options. The same text always gives the same table.
+
+Check the license of the text first. [The design for 2.0](../docs/design-2.0.md#corpora) lists some sources.

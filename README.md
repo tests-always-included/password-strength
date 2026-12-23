@@ -3,12 +3,15 @@ Password Strength Tester
 
 Estimates how strong a password is. It looks at:
 
-* **Letter patterns.** How easy each letter is to predict from the two before it, based on [trigraph frequencies](data/README.md).
+* **Letter patterns.** How easy each letter is to predict from the two before it, based on [trigraph frequencies](data/README.md). English is built in, and you can add other languages.
+* **Repeats.** `aaaa`, `abcabc` and `!!!!` count for little.
 * **Shannon entropy.** The bits needed to represent the characters, multiplied by the length.
 * **NIST entropy.** The formula from NIST Special Publication 800-63 (2004). It is not a good measurement and is only here for comparison.
-* **Common passwords.** Whether the password is in a list of about 10,000 well-known passwords.
+* **Common passwords.** Whether the password is in a list of about 10,000 well-known passwords, or is one of them with digits and symbols around it.
 
 Try the [demo page](https://tests-always-included.github.io/password-strength/). There is more about [entropy scores](doc/entropy-seems-wrong.md) and [strength levels](doc/strength-levels.md).
+
+Version 2.0 changes the scores. See [Upgrading to 2.0](docs/upgrading-to-2.0.md) and [the design](docs/design-2.0.md).
 
 
 Node.js
@@ -30,7 +33,7 @@ The two data files are optional, but the scores are much better with them. Creat
 
     const result = tester.check("abcd1234");
 
-    if (result.commonPassword || !["STRONG", "VERY_STRONG"].includes(result.strengthCode)) {
+    if (!["STRONG", "VERY_STRONG"].includes(result.strengthCode)) {
         console.log("Please pick a stronger password.");
     }
 
@@ -57,7 +60,21 @@ Copy `lib/password-strength.js` and, if you want better scores, the JSON files f
         console.log(tester.check("abcd1234").strengthCode);
     </script>
 
-AMD loaders get a module named `PasswordStrength`. See [example/](example/) for a complete page.
+Needs Chrome 64, Edge 79, Firefox 78, Safari 11.1 or later. AMD loaders get a module named `PasswordStrength`. See [example/](example/) for a complete page.
+
+
+Other Languages
+---------------
+
+Passwords can have any characters. For better scores, add a table for each language that people are likely to use. The lowest score counts, so you do not need to know the language of a password. A Spanish table is included, and you can [make others](data/README.md#making-a-table).
+
+    const tester = new PasswordStrength()
+        .addTrigraphMap(trigraphs)
+        .addTrigraphMap(require("tai-password-strength/data/trigraphs-es.json"))
+        .addCommonPasswords(commonPasswords)
+        .addCommonPasswords(["contraseña", "tequiero"]);
+
+Common passwords and words of the language help even more than a table. In a browser, load only the files you need.
 
 
 Results
@@ -67,11 +84,12 @@ This is what `tester.check("abcd1234")` returns with both data files.
 
     {
         charsetSize: 36,          // Total size of the character sets in use
-        commonPassword: true,     // If true, don't use this password!
+        commonPassword: true,     // null without a list
+        entropyBits: 13.315715658022201,    // What strengthCode is based on
         nistEntropyBits: 18,
-        passwordLength: 8,        // Same as string.length
+        passwordLength: 8,        // An emoji is one character
         shannonEntropyBits: 24,
-        strengthCode: "WEAK",
+        strengthCode: "VERY_WEAK",
         trigraphEntropyBits: 39.71755017780513,
         charsets: {
             number: true,         // 0-9
@@ -83,7 +101,7 @@ This is what `tester.check("abcd1234")` returns with both data files.
         }
     }
 
-`strengthCode` is one of these. It uses the trigraph bits, or the Shannon bits when the trigraph bits are missing or zero. The values are also available as `PasswordStrengthCode`.
+`strengthCode` is one of these. It uses `entropyBits`: the trigraph bits, or the Shannon bits without a table, and less for common passwords and repeats. The values are also available as `PasswordStrengthCode`.
 
 | Code          | Bits         |
 |---------------|--------------|
@@ -97,11 +115,11 @@ This is what `tester.check("abcd1234")` returns with both data files.
 Good to Know
 ------------
 
-* **Check `commonPassword` too.** It does not change `strengthCode`, and some common passwords score `REASONABLE` or better. It is `null` when there is no list.
+* **Common passwords are always `VERY_WEAK`.** Extra digits and symbols around them, as in `Dragon1!`, add little.
+* **Words that are not on the list score too high.** `rhinoceros!@#` is `STRONG`. Add a list of words with `addCommonPasswords()` to change that.
 * **Pass a string.** `strengthCode` is `null` for an empty password and for numbers. Arrays throw a `TypeError`.
-* **Symbols at the start and end are not counted** by the trigraph score, so `Kp3#zQ9` and `Kp3#zQ9!!!` score about the same.
-* **Repeated letters score too high.** `aaaaaaaaaaaaaaaa` is `STRONG`, because the trigraph score does not notice repetition.
-* **Limit the length** of passwords on a server. Checking takes about 0.1 seconds for every million characters.
+* **Normalize before hashing** on a server, with `password.normalize("NFC")`. "é" can have different bytes on another device. See [the design](docs/design-2.0.md#what-the-server-hashes).
+* **Limit the length** of passwords on a server. Checking takes about 5 seconds for a million characters.
 * Passwords are never stored, logged or sent anywhere.
 
 
@@ -111,7 +129,7 @@ Development
     npm install
     npm test
 
-`spec/fixtures/scores-1.1.3.json` holds the scores for more than 400 made-up passwords. A test fails when any of them change.
+`spec/fixtures/scores-2.0.json` holds the scores for more than 400 made-up passwords. A test fails when any of them change. After an intended change, run `util/compare-scores.js --write`, which also [compares them to version 1.x](docs/scores-2.0.md).
 
 
 License
