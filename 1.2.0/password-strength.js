@@ -1,36 +1,54 @@
 /**
  * This is an object oriented approach of rumkin.com/passchk.js
- * Originally written to be self contained this makes it as an object
- * which can be instanciated.
- *
- *
+ * Originally written to be self contained, this makes it as an object
+ * that can be instantiated.
  */
-// fid-umd {"name":"PasswordStrength","jslint":1}
-/*global module, exports, define, modulejs, YUI, console */
+"use strict";
+
+// Module wrapper. This started as fid-umd output, but it is now edited by hand:
+// `define` is a function, which the generated AMD check did not expect.
 (function (name, root, factory) {
-    "use strict";
-    function isObject(x) { return typeof x === "object"; }
+    /**
+     * Determines if something is an object. Use for minification.
+     *
+     * @param {*} x
+     * @return {boolean}
+     */
+    function isObject(x) {
+        return typeof x === "object";
+    }
+
     if ((typeof module)[0] === "o" && isObject(module.exports)) {
         module.exports = factory();
     } else if ((typeof exports)[0] === "o") {
         exports[name] = factory();
-    } else if (isObject(root.define) && root.define.amd) {
-        root.define(name, [], factory);
+    } else if (typeof root.define === "function" && root.define.amd) {
+        // Also set the global. Pages with an AMD loader have always received
+        // the global instead of a module and may depend on that.
+        root[name] = factory();
+        root.define(name, [], function () {
+            return root[name];
+        });
     } else if (isObject(root.modulejs)) {
         root.modulejs.define(name, factory);
     } else if (isObject(root.YUI)) {
-        root.YUI.add(name, function (Y) { Y[name] = factory(); });
+        root.YUI.add(name, function (Y) {
+            Y[name] = factory();
+        });
     } else {
         root[name] = factory();
     }
 }("PasswordStrength", this, function () {
-    "use strict";
-    // fid-umd end
-
     /**
      * Shim the Math object to support log2 if it does not already.
      */
     if (!Math.log2) {
+        /**
+         * You can emulate any log in any base with log.
+         *
+         * @param {number} n
+         * @return {number}
+         */
         Math.log2 = function (n) {
             return Math.log(n) / Math.log(2);
         };
@@ -41,7 +59,7 @@
      * Iterates over an object
      *
      * @param {Object} obj
-     * @param {Function(key,value)} callback
+     * @param {Function} callback(key,value)
      */
     function objectForEach(obj, callback) {
         Object.keys(obj).forEach(function (key) {
@@ -60,7 +78,14 @@
      * @return {RegExp} pattern
      */
     function safeCharMatcher(letters, flags) {
-        return new RegExp("[" + letters.replace(/[\W_]/g, function (x) { return "\\" + x; }) + "]", flags || "");
+        var pattern;
+
+        pattern = letters.replace(/[\W_]/g, function (x) {
+            return "\\" + x;
+        });
+        pattern = "[" + pattern + "]";
+
+        return new RegExp(pattern, flags || "");
     }
 
 
@@ -91,8 +116,12 @@
             number: "0123456789",
             lower: "abcdefghijklmnopqrstuvwxyz",
             upper: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-            punctuation: "!'.,:;?&-\" ",  // Things found in sentences
-            symbol: "@#$%^*(){}[]><~`_+=|/" // Typically math-related
+
+            // Things found in sentences
+            punctuation: "!'.,:;?&-\" ",
+
+            // Typically math-related
+            symbol: "@#$%^*(){}[]><~`_+=|/"
         };
 
 
@@ -123,7 +152,7 @@
         };
 
 
-         /**
+        /**
          * TrigraphMap is an ojbect representing entries of 3 letter
          * combinations and how often they appear.
          *
@@ -144,9 +173,6 @@
 
         /**
          * Returns the PasswordStrength object so it can be chained
-         *
-         * TA:  Again, define Object better.  Make a type for
-         * PasswordStrength~trigraphMap.
          *
          * @param {PasswordStrength~trigraphMap} trigraphMap
          * @return {PasswordStrength} PasswordStrength
@@ -226,7 +252,6 @@
             size = 0;
 
             objectForEach(this.charsets, function (key, value) {
-                /*jslint unparam:true*/
                 if (groups[key]) {
                     size += value.length;
                 }
@@ -240,26 +265,26 @@
         };
 
         /**
-        * Statistics is and object with information about the current state of
-        * the password.
-        *
-        * @typedef {Object} PasswordStrength~statistics
-        * @property {number} charsetSize size of the characters from each
-        * group the characters fall into.
-        * @property {boolean} commonPassword
-        * @property {number} passwordLength the length of the current password
-        * @property {number} shannonEntropyBits
-        * @property {string} strength how the strong the calculated password is
-        * estimated to be
-        * @property {(null|number)} trigraphEntropyBits
+         * Statistics is an object with information about the current state of
+         * the password.
+         *
+         * @typedef {Object} PasswordStrength~statistics
+         * @property {number} charsetSize size of the characters from each group the characters fall into.
+         * @property {(null|boolean)} commonPassword null without a list of common passwords
+         * @property {number} nistEntropyBits
+         * @property {number} passwordLength the length of the current password
+         * @property {number} shannonEntropyBits
+         * @property {(null|string)} strengthCode estimates strength for the password
+         * @property {(null|number)} trigraphEntropyBits
         */
 
         /**
          * Calculates a bunch of statistics about a given password.
          *
-         * TA:  Define PasswordStrength~statistics
+         * When there is no password, or when it is a number or another value
+         * without a length, strengthCode and charsets are null.
          *
-         * @param {string} password
+         * @param {string} currentPassword
          * @return {PasswordStrength~statistics}
          */
         this.check = function (currentPassword) {
@@ -268,6 +293,7 @@
             result = {
                 charsetSize: 0,
                 commonPassword: false,
+                nistEntropyBits: 0,
                 passwordLength: 0,
                 shannonEntropyBits: 0,
                 strengthCode: null,
@@ -287,6 +313,7 @@
             result.commonPassword = this.checkCommonPasswords(currentPassword);
             result.charsets = this.charsetGroups(currentPassword);
             result.charsetSize = this.charsetSize(result.charsets);
+            result.nistEntropyBits = this.nistScore(currentPassword);
             result.shannonEntropyBits = this.shannonScore(currentPassword);
             result.passwordLength = currentPassword.length;
             result.trigraphEntropyBits = this.checkTrigraph(currentPassword, result.charsetSize);
@@ -303,7 +330,7 @@
          * @return {boolean}
          */
         this.checkCommonPasswords = function (passToCheck) {
-            var i, commonPasswordsLength, commonPasswordsList;
+            var commonPasswordsLength, commonPasswordsList, i;
 
             passToCheck = passToCheck.toLowerCase();
 
@@ -333,12 +360,13 @@
          * @return {number} entropy in bits
          */
         this.checkTrigraph = function (passToCheck, charsetSize) {
-            var score, i, str;
+            var bits, i, score, str;
 
             if (!this.trigraph) {
                 return null;
             }
 
+            bits = 0;
             score = 1;
             passToCheck = passToCheck.toLowerCase().replace(/[\W_]/gi, " ").trim();
             passToCheck = "_" + passToCheck + "_";
@@ -348,14 +376,22 @@
 
                 if (this.trigraph[str]) {
                     // Less than fully random
-                    score *= (1.0 - (this.trigraph[str] / 10000)) * charsetSize;
+                    score *= (1.0 - this.trigraph[str] / 10000) * charsetSize;
                 } else {
                     // Fully random selection
                     score *= charsetSize;
                 }
+
+                // Move the score into bits before it gets too big or too
+                // small for a number. Passwords longer than about 160
+                // characters would score Infinity otherwise.
+                if (score > 1e300 || score < 1e-300) {
+                    bits += Math.log2(score);
+                    score = 1;
+                }
             }
 
-            return Math.log2(score);
+            return bits + Math.log2(score);
         };
 
 
@@ -369,30 +405,98 @@
          * @return {string} strengthCode
          */
         this.determineStrength = function (status) {
-            var strengthCode, entropyBits;
-            strengthCode = "";
+            var entropyBits, strengthCode;
 
-            if (!status.trigraphEntropyBits) {
-                entropyBits = status.shannonEntropyBits;
-            } else {
+            if (status.trigraphEntropyBits) {
                 entropyBits = status.trigraphEntropyBits;
+            } else {
+                entropyBits = status.shannonEntropyBits;
             }
 
             if (entropyBits <= 32) {
-                strengthCode = "VERY_WEAK"; // Keep out a typical attacker for minutes
+                // Keep out a typical attacker for minutes
+                strengthCode = "VERY_WEAK";
             } else if (entropyBits <= 48) {
-                strengthCode = "WEAK"; // Crackable by a typical home computer in a week.
+                // Crackable by a typical home computer in a week.
+                strengthCode = "WEAK";
             } else if (entropyBits <= 64) {
-                strengthCode = "REASONABLE"; // A specialized computer could get this in one year.
+                // A specialized computer could get this in one year.
+                strengthCode = "REASONABLE";
             } else if (entropyBits <= 80) {
-                strengthCode = "STRONG"; // Resistant to a large, coordinated attack (botnet) for over a year.
+                // Resistant to a large, coordinated attack (botnet) for over a year.
+                strengthCode = "STRONG";
             } else {
-                // Nearly impossible to brute force, given more than all of the computing power in the world,
-                // optimized algorithms, specialized hardware and a thousand years.
+                // Nearly impossible to brute force, given more than all of the
+                // computing power in the world, optimized algorithms,
+                // specialized hardware and a thousand years.
                 strengthCode = "VERY_STRONG";
             }
 
             return strengthCode;
+        };
+
+
+        /**
+         * Calculates the NIST score based on the following rules from NIST
+         * Special Publication 800-63 as of June 2004.
+         *
+         * * The entropy of the first character is four bits;
+         * * The entropy of the next seven characters are two bits per
+         *   character;
+         * * The ninth through the twentieth character has 1.5 bits of
+         *   entropy per character;
+         * * Characters 21 and above have one bit of entropy per character.
+         * * A "bonus" of six bits is added if both upper case letters and
+         *   non-alphabetic characters are used.
+         * * A "bonus" of six bits is added for passwords of length 1 through
+         *   19 characters following an extensive dictionary check to ensure
+         *   the password is not contained within a large dictionary.
+         *   Passwords of 20 characters or more do not receive this bonus
+         *   because it is assumed they are pass-phrases consisting of
+         *   multiple dictionary words.
+         *
+         * According to Wikipedia, this score might not be overly useful.
+         *
+         * > Later research into human-selected password entropy using newly
+         * > available real world data has demonstrated that the NIST scheme
+         * > does not provide a valid metric for entropy estimation of
+         * > human-selected passwords.
+         *
+         * @param {string} password
+         * @return {number}
+         */
+        this.nistScore = function (password) {
+            var len, score;
+
+            len = password.length;
+            score = 0;
+
+            if (len > 20) {
+                score += len - 20;
+                len = 20;
+            }
+
+            if (len > 8) {
+                score += 1.5 * (len - 8);
+                len = 8;
+            }
+
+            if (len > 1) {
+                score += 2 * (len - 1);
+                len = 1;
+            }
+
+            if (len) {
+                score += 4;
+            }
+
+            if (password.match(/[A-Z]/) && password.match(/[^A-Za-z]/)) {
+                score += 6;
+            }
+
+            // Don't have a large dictionary, thus nobody gets the 6 bit
+            // bonus.
+            return score;
         };
 
 
@@ -408,16 +512,15 @@
 
             chars = "";
             objectForEach(this.charsets, function (key, value) {
-                /*jslint unparam:true*/
                 chars += value;
             });
-            pattern = safeCharMatcher(chars, 'g');
+            pattern = safeCharMatcher(chars, "g");
             hash = {};
-            passToCheck.replace(pattern, '').split('').forEach(function (letter) {
+            passToCheck.replace(pattern, "").split("").forEach(function (letter) {
                 hash[letter] = true;
             });
 
-            return Object.keys(hash).join('');
+            return Object.keys(hash).join("");
         };
 
 
@@ -435,18 +538,24 @@
         this.shannonScore = function (pass) {
             var freq, passLength, sum;
 
+            /**
+             * Counts how often each character appears in the passphrase.
+             *
+             * @return {Object} Treated like a hash, indexed by the character.
+             */
             function countFrequencies() {
                 var c, h, i;
 
-                h = {};  // Hash for collecting frequencies
+                // Hash for collecting frequencies
+                h = {};
 
                 for (i = 0; i < passLength; i += 1) {
                     c = pass.charAt(i);
 
-                    if (!h[c]) {
-                        h[c] = 1;
-                    } else {
+                    if (h[c]) {
                         h[c] += 1;
+                    } else {
+                        h[c] = 1;
                     }
                 }
 
@@ -457,7 +566,6 @@
             passLength = pass.length;
             freq = countFrequencies();
             objectForEach(freq, function (key, value) {
-                /*jslint unparam:true*/
                 var score;
 
                 score = value / passLength;
@@ -469,6 +577,4 @@
     }
 
     return PasswordStrength;
-    // fid-umd post
 }));
-// fid-umd post-end

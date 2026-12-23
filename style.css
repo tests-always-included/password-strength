@@ -1,0 +1,130 @@
+:root {
+    color-scheme: light dark;
+    --text: light-dark(#1c2330, #e6e9ef);
+    --muted: light-dark(#556070, #a3adbb);
+    --back: light-dark(#ffffff, #14181f);
+    --panel: light-dark(#f2f4f7, #1f2530);
+    --line: light-dark(#c9d0da, #3a4352);
+    --link: light-dark(#0b57a4, #8ec1ff);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--back);
+    color: var(--text);
+    font: 1rem/1.5 system-ui, sans-serif;
+    margin: 0 auto;
+    max-width: 42rem;
+    padding: 1.5rem 1rem;
+}
+
+h1,
+h2 {
+    line-height: 1.2;
+}
+
+a {
+    color: var(--link);
+}
+
+label {
+    display: block;
+    font-weight: 600;
+}
+
+.field {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0.25rem 0;
+}
+
+input,
+button {
+    background: var(--back);
+    border: 1px solid var(--muted);
+    border-radius: 0.375rem;
+    color: inherit;
+    font: inherit;
+    padding: 0.5rem 0.75rem;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+}
+
+:focus-visible {
+    outline: 3px solid var(--link);
+    outline-offset: 2px;
+}
+
+.note {
+    color: var(--muted);
+    font-size: 0.875rem;
+    margin: 0.25rem 0 1rem;
+}
+
+.meter {
+    display: grid;
+    gap: 0.25rem;
+    grid-template-columns: repeat(5, 1fr);
+}
+
+.meter span {
+    background: var(--line);
+    border-radius: 0.25rem;
+    height: 0.5rem;
+}
+
+.meter[data-level="1"] span:nth-child(-n+1) { background: #c62828; }
+.meter[data-level="2"] span:nth-child(-n+2) { background: #d9650b; }
+.meter[data-level="3"] span:nth-child(-n+3) { background: #b58900; }
+.meter[data-level="4"] span:nth-child(-n+4) { background: #4b8f2f; }
+.meter[data-level="5"] span:nth-child(-n+5) { background: #12805c; }
+
+.code {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0.5rem 0;
+}
+
+table {
+    border-collapse: collapse;
+    table-layout: fixed;
+    width: 100%;
+}
+
+caption {
+    font-weight: 600;
+    text-align: left;
+}
+
+th,
+td {
+    border-top: 1px solid var(--line);
+    font-weight: 400;
+    overflow-wrap: anywhere;
+    padding: 0.375rem 0;
+    text-align: left;
+    vertical-align: top;
+}
+
+td {
+    font-variant-numeric: tabular-nums;
+}
+
+pre {
+    background: var(--panel);
+    border-radius: 0.375rem;
+    overflow-x: auto;
+    padding: 0.75rem;
+}
+
+footer {
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    margin-top: 2rem;
+}

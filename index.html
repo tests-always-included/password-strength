@@ -1,158 +1,52 @@
 <!DOCTYPE html>
-<html>
-
-  <head>
-    <meta charset='utf-8'>
-    <meta http-equiv="X-UA-Compatible" content="chrome=1">
-    <meta name="description" content="Password Strength Tester : Calculates the entropy of a password">
-
-    <link rel="stylesheet" type="text/css" media="screen" href="stylesheets/stylesheet.css">
-
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- The browser blocks every request to another site. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="description" content="Try the tai-password-strength library: it estimates the strength of a password from letter patterns, entropy and a list of common passwords.">
     <title>Password Strength Tester</title>
-    <script type="text/javascript" src="javascripts/password-strength.js"></script>
-    <script type="text/javascript" src="javascripts/demo.js"></script>
-  </head>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main>
+        <h1>Password Strength Tester</h1>
+        <p>A JavaScript library that estimates how strong a password is from letter patterns, entropy and a list of common passwords.</p>
 
-  <body>
+        <section aria-labelledby="try">
+            <h2 id="try">Try it</h2>
+            <label for="password">Password</label>
+            <div class="field">
+                <input id="password" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="privacy">
+                <button id="show" type="button" aria-pressed="false">Show</button>
+            </div>
+            <p id="privacy" class="note">The password stays in this page. It is never sent or stored.</p>
 
-    <!-- HEADER -->
-    <div id="header_wrap" class="outer">
-        <header class="inner">
-          <a id="forkme_banner" href="https://github.com/tests-always-included/password-strength">View on GitHub</a>
+            <div class="meter" id="meter" data-level="0" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+            <p id="code" class="code" role="status">Type a password</p>
+            <p id="data" class="note">Loading the letter patterns and common passwords…</p>
 
-          <h1 id="project_title">Password Strength Tester</h1>
-          <h2 id="project_tagline">Calculates the entropy of a password</h2>
+            <table>
+                <caption>Details</caption>
+                <tbody id="details"></tbody>
+            </table>
+        </section>
 
-            <section id="downloads">
-              <a class="zip_download_link" href="https://github.com/tests-always-included/password-strength/zipball/master">Download this project as a .zip file</a>
-              <a class="tar_download_link" href="https://github.com/tests-always-included/password-strength/tarball/master">Download this project as a tar.gz file</a>
-            </section>
-        </header>
-    </div>
+        <section aria-labelledby="use">
+            <h2 id="use">Use it</h2>
+            <pre><code>npm install tai-password-strength</code></pre>
+            <p>The <a href="https://github.com/tests-always-included/password-strength#readme">README</a> shows how to use it in Node.js and in a browser, and explains each result. There is more about <a href="https://github.com/tests-always-included/password-strength/blob/master/doc/entropy-seems-wrong.md">entropy scores</a> and <a href="https://github.com/tests-always-included/password-strength/blob/master/data/README.md">letter patterns</a>.</p>
+        </section>
+    </main>
+    <footer>
+        <p>This page uses version <span id="version"></span>. <a href="https://github.com/tests-always-included/password-strength">Source on GitHub</a></p>
+    </footer>
 
-    <!-- MAIN CONTENT -->
-    <div id="main_content_wrap" class="outer">
-      <section id="main_content" class="inner">
-        <h1>
-<a id="password-strength-tester" class="anchor" href="#password-strength-tester" aria-hidden="true"><span aria-hidden="true" class="octicon octicon-link"></span></a>Password Strength Tester</h1>
-
-<p><a href="https://travis-ci.org/tests-always-included/password-strength"><img src="https://travis-ci.org/tests-always-included/password-strength.svg?branch=master" alt="Build Status"></a></p>
-
-<p>Password Strength is a library that calculates the relative strength of a password.  This is accomplished by using several techniques.  Primarily this relies on letter trigraphs, which check each set of 3 characters in a given password.  More information on the trigraph calculations <a href="https://github.com/tests-always-included/password-strength/blob/master/data/README.md">is available</a>.  This also calculates the entropy bits based on Claude Shannon's technique on determining the number of bits required to represent a set of characters and multiplying it by the length of the password.  There is also a check to see if a password is contained in a list of common passwords.</p>
-
-<h2>
-<a id="demo" class="anchor" href="#demo" aria-hidden="true"><span aria-hidden="true" class="octicon octicon-link"></span></a>Demo</h2>
-
-<p>This is a live demo of the password strength testing code.  The results are generated automatically as you type.  This also loads the optional letter trigraph frequencies and common password list for improved statistics.</p>
-
-<p id="commonXhttp">Loading common words ...</p>
-<p id="frequencyXhttp">Loading frequency table ...</p>
-
-<div id="PasswordInfo">
-    Type your password in here:
-    <form>
-        <input id="PasswordField" type="password" autocomplete="off" autofocus="autofocus" />
-    </form>
-    Here are the results:
-    <div id="PasswordStatistics"></div>
-</div>
-
-<h2>
-<a id="usage" class="anchor" href="#usage" aria-hidden="true"><span aria-hidden="true" class="octicon octicon-link"></span></a>Usage</h2>
-
-<p>The Password Strength library is wrapped with <a href="https://github.com/fidian/fid-umd">fid-umd</a>, and is usable in a variety of systems.  When you use the <code>.check()</code> method for the password "abcd1234", the results may look like what you see below.  Comments are added to explain the fields.</p>
-
-<pre><code>{
-    charsetSize: 36,  // Explained better below
-    commonPassword: true,  // If true, don't use this password!
-    passwordLength: 8,  // Same as string.length
-    shannonEntropyBits: 24,  // Claude Shannon's method
-    strengthCode: 'WEAK',  // Our ranking of the password's strength
-    trigraphEntropyBits: 39.71755017780513,  // Based on trigraphs
-    charsets: {
-        number: true,  // Contains 0-9
-        lower: true,  // Contains a-z
-        upper: false,  // Contains A-Z
-        punctuation: false,  // Contains common sentence punctuation
-        symbol: false,  // Contains mathematical symbols
-        other: ''  // Unicode and uncaught characters
-    }
-}
-</code></pre>
-
-<p>The charset size is the sum of the lengths of the different charsets that the password uses.  The higher this number, the harder it is to brute force attack.  That's precisely why password policies often say "must contain one lowercase letter, one uppercase letter, one number and a symbol".</p>
-
-<p>The strength code is based on the trigraph entropy bits when they are available and will fall back to the Shannon entropy bits.  It's one of five values:  <code>VERY_WEAK</code>, <code>WEAK</code>, <code>REASONABLE</code>, <code>STRONG</code>, and <code>VERY_STRONG</code>.</p>
-
-<p>Trigraph entropy bits is discussed more <a href="https://github.com/tests-always-included/password-strength/blob/master/data/README.md">here</a>.</p>
-
-<p>The charsets is mostly an object that has boolean values, except the <code>other</code> property.  That one is a catch-all string of the letters that were not caught and tallied into another one of the charset lists.  The list of characters in <code>other</code> is deduplicated.</p>
-
-<h3>
-<a id="browser" class="anchor" href="#browser" aria-hidden="true"><span aria-hidden="true" class="octicon octicon-link"></span></a>Browser</h3>
-
-<p>Include <code>lib/password-strength.js</code> in your project.</p>
-
-<pre><code>&lt;script src="path/to/password-strength.js" /&gt;
-</code></pre>
-
-<p>Next you will want to instantiate the modules and make some AJAX calls to fetch additional data and make the password strength tester more accurate and informative.  This bit of code uses jQuery, but similar code can be written for any framework.</p>
-
-<pre><code>$(function () {
-    // Create the instance that can be used immediately for strength tests
-    window.passwordStrength = new PasswordStrength();
-
-    // Add additional files that improve the results
-    $.getJSON("path/to/data/common-passwords.json", function (data) {
-        window.passwordStrength.addCommonPasswords(data);
-    });
-    $.getJSON("path/to/data/trigraphs.json", function (data) {
-        window.passwordStrength.addTrigraphMap(data);
-    });
-});
-</code></pre>
-
-<p>Later, to calculate the strength of a password you would use something like this:</p>
-
-<pre><code>if (window.passwordStrength) {
-    strength = window.passwordStrength.check("abcd1234");
-
-    if (strength.strengthCode.indexOf('WEAK') &gt;= 0) {
-        alert("Your password is too weak.");
-    }
-}
-</code></pre>
-
-<h3>
-<a id="nodejs" class="anchor" href="#nodejs" aria-hidden="true"><span aria-hidden="true" class="octicon octicon-link"></span></a>Node.js</h3>
-
-<p>First run <code>npm install --save tai-password-strength</code> and then your code would look a bit like this:</p>
-
-<pre><code>var taiPasswordStrength = require("tai-password-strength")
-var strengthTester = new taiPasswordStrength.PasswordStrength();
-var results = strengthTester.check("abcd1234");
-
-// Add in extra files for additional checks and better results
-strengthTester.addCommonPasswords(taiPasswordStrength.commonPasswords);
-strengthTester.addTrigraphMap(taiPasswordStrength.trigraphs);
-var betterResults = strengthTester.check("abcd1234");
-
-if (betterResults.strengthCode.indexOf('WEAK') &gt;= 0) {
-    throw new Error("Your password is too weak");
-}
-</code></pre>
-      </section>
-    </div>
-
-    <!-- FOOTER  -->
-    <div id="footer_wrap" class="outer">
-      <footer class="inner">
-        <p class="copyright">Password Strength Tester maintained by <a href="https://github.com/tests-always-included">tests-always-included</a></p>
-        <p>Published with <a href="https://pages.github.com">GitHub Pages</a></p>
-      </footer>
-    </div>
-
-    
-
-  </body>
+    <!-- See README.md for how to change the version. -->
+    <script src="1.2.0/password-strength.js"></script>
+    <script src="demo.js" data-version="1.2.0"></script>
+</body>
 </html>
