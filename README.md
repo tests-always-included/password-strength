@@ -4,7 +4,7 @@ Password Strength Tester
 Estimates how strong a password is. It looks at:
 
 * **Letter patterns.** How easy each letter is to predict from the two before it, based on [trigraph frequencies](data/README.md). English is built in, and you can add other languages.
-* **Repeats and keyboard runs.** `aaaa`, `abcabc`, `!!!!` and `qwertyuiop` count for little. The runs are for QWERTY, QWERTZ, AZERTY and Russian keyboards.
+* **Repeats and runs.** `aaaa`, `abcabc`, `!!!!`, `abcdefgh` and `qwertyuiop` count for little. The runs are for the Latin, Russian and Greek alphabets, and for QWERTY, QWERTZ, AZERTY and Russian keyboards.
 * **Shannon entropy.** The bits needed to represent the characters, multiplied by the length.
 * **NIST entropy.** The formula from NIST Special Publication 800-63 (2004). It is not a good measurement and is only here for comparison.
 * **Common passwords.** Whether the password is in a list of about 10,000 well-known passwords, or is one of them with digits and symbols around it.

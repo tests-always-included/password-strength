@@ -71,6 +71,12 @@ With both data files. The bits are what the strength code is based on.
 | `poiuytrewq!` | REASONABLE | 51.0 | VERY_WEAK | 18.5 | down |
 | `1q2w3e4r5t6y7u` | STRONG | 71.5 | VERY_WEAK | 19.0 | down |
 | `giraffe1234567890` | VERY_STRONG | 84.3 | REASONABLE | 52.8 | down |
+| `abcdefgh` | WEAK | 35.9 | VERY_WEAK | 13.3 | down |
+| `abcdefghijkl` | REASONABLE | 55.1 | VERY_WEAK | 17.4 | down |
+| `zyxwvutsrqpo` | REASONABLE | 56.3 | VERY_WEAK | 17.4 | down |
+| `абвгдежзий` | WEAK | 33.2 | VERY_WEAK | 18.1 | down |
+| `abcdqwerty` | WEAK | 42.9 | VERY_WEAK | 30.3 | down |
+| `йцукенgiraffe` | WEAK | 33.2 | REASONABLE | 50.9 | up |
 | `密码密码` | VERY_WEAK | 4.0 | WEAK | 36.9 | up |
 | `我喜欢喝绿茶和咖啡` | VERY_WEAK | 28.5 | VERY_STRONG | 83.1 | up |
 | `éclair` | VERY_WEAK | 22.5 | VERY_WEAK | 28.2 |  |
