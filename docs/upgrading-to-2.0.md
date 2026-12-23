@@ -12,9 +12,10 @@ What changes
 | On the common list | Always `VERY_WEAK` |
 | Common password with digits or symbols around it, such as `Dragon1!` | Lower |
 | Repeats, such as `aaaaaaaaaaaaaaaa` and `abcabcabcabc` | Lower |
+| Runs on the keyboard, such as `poiuytrewq!`, `йцукенгшщз` and `1q2w3e4r5t6y7u` | Lower |
 | Symbols or letters like "é" at the start or end | Higher |
 | Other alphabets and emoji | Different, mostly higher |
-| Random letters and digits | The same |
+| Random letters and digits | The same, except for fewer than 1 in 100 |
 | Without the data files | The same or lower |
 
 

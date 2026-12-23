@@ -65,6 +65,74 @@ describe("repeats", function () {
         expect(bits("!@#$%^&*()")).toBeCloseTo(Math.log2(32) + Math.log2(10));
         expect(bits(")(*&^%$#@!")).toBeCloseTo(Math.log2(32) + Math.log2(10));
     });
+    it("finds runs of letters and digits on the keyboard", function () {
+        const runs = {
+            digits: "1234567890123",
+            QWERTY: "qwertyuiop",
+            "QWERTY, middle row": "asdfghjkl",
+            "QWERTY, bottom row": "zxcvbnm,./",
+            QWERTZ: "qwertzuiopü",
+            "QWERTZ, middle row": "asdfghjklöä",
+            "QWERTZ, bottom row": "yxcvbnm",
+            AZERTY: "azertyuiop",
+            "AZERTY, middle row": "qsdfghjklm",
+            Russian: "йцукенгшщзхъ",
+            "Russian, middle row": "фывапролджэ",
+            "Russian, bottom row": "ячсмитьбю",
+            columns: "1qaz2wsx3edc4rfv",
+            "columns from below": "zaq1xsw2cde3",
+            "columns down and up": "1qazxsw23edc",
+            "columns without digits": "qazwsxedcrfv",
+            "two rows": "1q2w3e4r5t6y7u"
+        };
+
+        for (const [name, run] of Object.entries(runs)) {
+            for (const text of [run, Array.from(run).reverse().join("")]) {
+                const characters = Array.from(text);
+
+                // Three characters count as usual, and the rest is a repeat.
+                const expected = bits(characters.slice(0, 3).join("")) + Math.log2(characters.length - 2);
+
+                // The first three can have fewer kinds of characters.
+                expect(bits(text)).withContext(`${name}: ${text}`).toBeLessThan(expected + 6);
+                expect(bits(text)).withContext(`${name}: ${text}`).toBeGreaterThan(expected - 1);
+                expect(bits(text.toUpperCase())).withContext(`${name}: ${text}`).toBeLessThan(expected + 14);
+            }
+        }
+    });
+    it("finds keyboard runs inside of longer passwords", function () {
+        // "r", "t" and "y" are worth two bits together.
+        expect(bits("Kp3#qwertyZ9") - bits("Kp3#qwe")).toBeCloseTo(Math.log2(4) + 2 * Math.log2(83));
+        expect(bits("giraffe1234567890")).toBeLessThan(bits("giraffe123") + 4);
+
+        // A second run starts again.
+        expect(bits("asdfqwer")).toBeCloseTo(6 * Math.log2(26) + 2);
+    });
+    it("adds a bit when the case changes in a keyboard run", function () {
+        const base = bits("ZXcvbn") - bits("ZXc");
+
+        expect(base).toBeCloseTo(Math.log2(4));
+        expect(bits("ZXcVbn") - bits("ZXc")).toBeCloseTo(Math.log2(4) + 2);
+    });
+    it("needs four letters or digits in the same direction", function () {
+        for (const text of ["qwe", "123", "asdsa", "power", "expert", "reward", "desert", "собака", "Kp3#zQ9", "f8Kq2ZrX7m"]) {
+            const size = plain.check(text).charsetSize;
+
+            expect(bits(text)).withContext(text).toBeCloseTo(text.length * Math.log2(size));
+        }
+
+        // The few words with a longer run lose one letter at most.
+        expect(bits("poverty")).toBeCloseTo(6 * Math.log2(26) + 1);
+        expect(bits("кенгуру")).toBeCloseTo(6 * Math.log2(33) + 1);
+    });
+    it("does not rate keyboard runs higher than version 1.x", function () {
+        // The bits in 1.x, with both data files
+        const before = { "qwertz!": 29, "йцукенгшщз": 33.2, "йцукенгшщз!": 38, "фывапролд": 28.5, "ячсмитьбю!": 33, "йцукен!": 20, "qwertyuiop[]": 46 };
+
+        for (const [password, old] of Object.entries(before)) {
+            expect(rank(password)).withContext(password).toBeLessThanOrEqual(codes.indexOf(full.determineStrength({ trigraphEntropyBits: old })));
+        }
+    });
     it("gives fewer bits to a symbol that was used before", function () {
         expect(bits("$@@$$@$@$$@@$@@$@$$$")).toBeLessThan(40);
         expect(bits("copper-lantern-orbit")).toBeLessThan(bits("copper-lantern_orbit"));
@@ -161,7 +229,6 @@ describe("common passwords", function () {
             "Kp3#zQ9!!!",
             "#Kp3zQ9$v!",
             "пароль123",
-            "йцукенгшщз",
             "密码密码",
             "我喜欢喝绿茶和咖啡"
         ]);
@@ -289,6 +356,7 @@ describe("hostile input", function () {
         letters: "a".repeat(size),
         symbols: "!".repeat(size),
         digits: "1234567890".repeat(size / 10),
+        "keyboard runs": "1qaz2wsxqwertyZAQ!йцукен".repeat(size / 25),
         mixed: "aB3$ é".repeat(size / 5),
         marks: `e${"\u0301\u0316".repeat(size / 2)}`,
         joiners: "👨\u200D".repeat(size / 2),

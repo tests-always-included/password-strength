@@ -50,7 +50,7 @@ With both data files. The bits are what the strength code is based on.
 | `password` | WEAK | 35.1 | VERY_WEAK | 13.3 | down |
 | `Password1!` | REASONABLE | 53.2 | VERY_WEAK | 21.5 | down |
 | `password!@#$%^&*()` | WEAK | 44.4 | VERY_WEAK | 22.5 | down |
-| `monkey123456789!` | VERY_STRONG | 80.2 | REASONABLE | 61.2 | down |
+| `monkey123456789!` | VERY_STRONG | 80.2 | WEAK | 32.6 | down |
 | `1q2w3e4r5t6y` | REASONABLE | 61.3 | VERY_WEAK | 13.3 | down |
 | `qwertyuiop` | WEAK | 45.9 | VERY_WEAK | 13.3 | down |
 | `giraffe1!` | WEAK | 41.4 | WEAK | 47.0 |  |
@@ -66,7 +66,11 @@ With both data files. The bits are what the strength code is based on.
 | `!#%&(+=?` | VERY_WEAK | 24.0 | VERY_WEAK | 32.0 |  |
 | `пароль` | VERY_WEAK | 15.5 | VERY_WEAK | 30.3 |  |
 | `пароль123` | VERY_WEAK | 10.8 | WEAK | 41.4 | up |
-| `йцукенгшщз` | WEAK | 33.2 | REASONABLE | 50.4 | up |
+| `йцукенгшщз` | WEAK | 33.2 | VERY_WEAK | 18.1 | down |
+| `qwertz!` | VERY_WEAK | 29.3 | VERY_WEAK | 22.0 |  |
+| `poiuytrewq!` | REASONABLE | 51.0 | VERY_WEAK | 18.5 | down |
+| `1q2w3e4r5t6y7u` | STRONG | 71.5 | VERY_WEAK | 19.0 | down |
+| `giraffe1234567890` | VERY_STRONG | 84.3 | REASONABLE | 52.8 | down |
 | `密码密码` | VERY_WEAK | 4.0 | WEAK | 36.9 | up |
 | `我喜欢喝绿茶和咖啡` | VERY_WEAK | 28.5 | VERY_STRONG | 83.1 | up |
 | `éclair` | VERY_WEAK | 22.5 | VERY_WEAK | 28.2 |  |

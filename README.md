@@ -4,7 +4,7 @@ Password Strength Tester
 Estimates how strong a password is. It looks at:
 
 * **Letter patterns.** How easy each letter is to predict from the two before it, based on [trigraph frequencies](data/README.md). English is built in, and you can add other languages.
-* **Repeats.** `aaaa`, `abcabc` and `!!!!` count for little.
+* **Repeats and keyboard runs.** `aaaa`, `abcabc`, `!!!!` and `qwertyuiop` count for little. The runs are for QWERTY, QWERTZ, AZERTY and Russian keyboards.
 * **Shannon entropy.** The bits needed to represent the characters, multiplied by the length.
 * **NIST entropy.** The formula from NIST Special Publication 800-63 (2004). It is not a good measurement and is only here for comparison.
 * **Common passwords.** Whether the password is in a list of about 10,000 well-known passwords, or is one of them with digits and symbols around it.
@@ -101,7 +101,7 @@ This is what `tester.check("abcd1234")` returns with both data files.
         }
     }
 
-`strengthCode` is one of these. It uses `entropyBits`: the trigraph bits, or the Shannon bits without a table, and less for common passwords and repeats. The values are also available as `PasswordStrengthCode`.
+`strengthCode` is one of these. It uses `entropyBits`: the trigraph bits, or the Shannon bits without a table, and less for common passwords. The values are also available as `PasswordStrengthCode`.
 
 | Code          | Bits         |
 |---------------|--------------|

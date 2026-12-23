@@ -124,7 +124,28 @@ All of them come from leaked passwords, so remove names and email addresses befo
 Size in a browser
 -----------------
 
-Only `lib/password-strength.js` is required: 33 KB (9 KB with gzip), up from 19 KB (5 KB). Every table and list stays a separate file that a page loads if it wants to, and `lib/node.js` only loads the same two as before.
+Only `lib/password-strength.js` is required: 36 KB (10 KB with gzip), up from 19 KB (5 KB). Every table and list stays a separate file that a page loads if it wants to, and `lib/node.js` only loads the same two as before.
+
+
+Keyboard runs
+-------------
+
+A run such as "qwertyuiop" only tells an attacker where to start and how far to go, like a repeat. The fourth and later letters or digits of a run count as a repeat. For symbols, such as `!@#$`, that starts at the second one.
+
+* **Rows:** QWERTY, QWERTZ, AZERTY and Russian ЙЦУКЕН, and the digits. Forwards and backwards, in either case. A change of the case adds one bit.
+* **Columns and pairs of rows:** "1qaz2wsx", "zaq1xsw2", "1qazxsw2", "qazwsx" and "1q2w3e4r". The common list has about 50 passwords like these, but only some of the variations: "zaq1xsw2cde3" was REASONABLE and "1q2w3e4r5t6y7u" was STRONG.
+
+The shortest run is four, because words have many runs of three, such as "wer" in "power". This is how often a run lowers the score of 8,000 words for each language and of 6,000 random passwords with 12 characters:
+
+| Shortest run | English | Spanish | French | German | Russian | Random a–z | Random a–z, A–Z, 0–9 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 3 | 2.0% | 2.0% | 2.4% | 5.5% | 7.2% | 7.1% | 6.5% |
+| **4** | 0.03% | 0.04% | 0.09% | 0.24% | 0.13% | 0.48% | 0.35% |
+| 5 | 0% | 0% | 0% | 0% | 0.01% | 0% | 0.08% |
+
+With four, the words lose at most 0.01 bits on average, and a word like "poverty" loses about 4. No strength code changed for 7,500 phrases of four words. Five would leave "qwertyuiopasdfgh" at 41 bits instead of 32.
+
+Not included: the alphabet ("abcdefgh"), columns with Shift ("!QAZ") and the unshifted number row of AZERTY. The common list has the usual ones.
 
 
 Must be in 2.0
@@ -133,11 +154,12 @@ Must be in 2.0
 These change scores or results:
 
 * Symbols and letters at both ends count, repeats count less, and common passwords are VERY_WEAK.
+* Keyboard runs count for little.
 * A common password with only digits and symbols around it gets the bits of the list plus those of the extra characters. Without this, counting the symbols would have made "Dragon1!" stronger than before.
 * NFC, emoji, and the size of scripts.
 * `addTrigraphMap()` and `addCommonPasswords()` add to what is there. Before, a second call replaced the first.
 * `null` in the types, and the new `entropyBits`.
-* The library now needs a browser from 2020 or later, or Node.js 10, for Unicode in regular expressions.
+* The library now needs Node.js 10, Chrome 64, Edge 79, Firefox 78 or Safari 11.1, for Unicode in regular expressions.
 
 Can come later
 --------------
@@ -151,6 +173,5 @@ These do not affect anyone who does not load them:
 Open questions
 --------------
 
-1. **Keyboard runs of letters and digits**, such as "qwertyuiop" and "йцукенгшщз", are only caught by the list. Discounting them would lower more scores, so it is best done in 2.0 or not until 3.0.
-2. **The `1 - probability` formula**, see above. Recommendation: leave it for 3.0.
-3. **Which languages next?** Recommendation: French, German, Portuguese and Russian, when someone asks.
+1. **The `1 - probability` formula**, see above. Recommendation: leave it for 3.0.
+2. **Which languages next?** Recommendation: French, German, Portuguese and Russian, when someone asks.
