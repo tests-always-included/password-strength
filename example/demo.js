@@ -64,7 +64,7 @@ window.onload = function () {
     frequencyXhttp.send();
 
     passwordStrength = new window.PasswordStrength();
-    passwordField.onkeyup = recalc;
+    passwordField.oninput = recalc;
 
     // Expose this object so the console can diagnose and debug
     // issues.

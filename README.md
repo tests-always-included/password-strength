@@ -1,104 +1,120 @@
 Password Strength Tester
 ========================
 
-Password Strength is a library that calculates the relative strength of a password.  This is accomplished by using several techniques.  Primarily this relies on letter trigraphs, which check each set of 3 characters in a given password.  More information on the trigraph calculations [is available](data/README.md).  This also calculates the entropy bits based on Claude Shannon's technique on determining the number of bits required to represent a set of characters and multiplying it by the length of the password.  There is also a check to see if a password is contained in a list of common passwords.
+Estimates how strong a password is. It looks at:
 
-There is a wonderful [demo page](http://tests-always-included.github.io/password-strength) where you can test out the technology yourself.
+* **Letter patterns.** How easy each letter is to predict from the two before it, based on [trigraph frequencies](data/README.md).
+* **Shannon entropy.** The bits needed to represent the characters, multiplied by the length.
+* **NIST entropy.** The formula from NIST Special Publication 800-63 (2004). It is not a good measurement and is only here for comparison.
+* **Common passwords.** Whether the password is in a list of about 10,000 well-known passwords.
 
-[![npm version][npm-badge]][npm-link]
-[![Build Status][travis-badge]][travis-link]
-[![Dependencies][dependencies-badge]][dependencies-link]
-[![Dev Dependencies][devdependencies-badge]][devdependencies-link]
+Try the [demo page](https://tests-always-included.github.io/password-strength/). There is more about [entropy scores](doc/entropy-seems-wrong.md) and [strength levels](doc/strength-levels.md).
 
 
-Usage
------
+Node.js
+-------
 
-The Password Strength library is wrapped with [fid-umd], and is usable in a variety of systems.  When you use the `.check()` method for the password "abcd1234", the results may look like what you see below.  Comments are added to explain the fields.
+    npm install tai-password-strength
+
+The two data files are optional, but the scores are much better with them. Create one tester and reuse it.
+
+    const {
+        PasswordStrength,
+        commonPasswords,
+        trigraphs
+    } = require("tai-password-strength");
+
+    const tester = new PasswordStrength()
+        .addCommonPasswords(commonPasswords)
+        .addTrigraphMap(trigraphs);
+
+    const result = tester.check("abcd1234");
+
+    if (result.commonPassword || !["STRONG", "VERY_STRONG"].includes(result.strengthCode)) {
+        console.log("Please pick a stronger password.");
+    }
+
+`import { PasswordStrength } from "tai-password-strength"` works as well, and TypeScript definitions are included.
+
+
+Browser
+-------
+
+Copy `lib/password-strength.js` and, if you want better scores, the JSON files from `data/` (about 100 KB and 340 KB before compression) to your site.
+
+    <script src="password-strength.js"></script>
+    <script>
+        const tester = new PasswordStrength();
+
+        async function load(url) {
+            return (await fetch(url)).json();
+        }
+
+        load("common-passwords.json").then((data) => tester.addCommonPasswords(data));
+        load("trigraphs.json").then((data) => tester.addTrigraphMap(data));
+
+        // Works right away and gets more accurate once the data arrives.
+        console.log(tester.check("abcd1234").strengthCode);
+    </script>
+
+AMD loaders get a module named `PasswordStrength`. See [example/](example/) for a complete page.
+
+
+Results
+-------
+
+This is what `tester.check("abcd1234")` returns with both data files.
 
     {
-        charsetSize: 36,  // Explained better below
-        commonPassword: true,  // If true, don't use this password!
-        nistEntropyBits: 18, // NIST 800-63, probably not a good measurement
-        passwordLength: 8,  // Same as string.length
-        shannonEntropyBits: 24,  // Claude Shannon's method
-        strengthCode: 'WEAK',  // Our ranking of the password's strength
-        trigraphEntropyBits: 39.71755017780513,  // Based on trigraphs
+        charsetSize: 36,          // Total size of the character sets in use
+        commonPassword: true,     // If true, don't use this password!
+        nistEntropyBits: 18,
+        passwordLength: 8,        // Same as string.length
+        shannonEntropyBits: 24,
+        strengthCode: "WEAK",
+        trigraphEntropyBits: 39.71755017780513,
         charsets: {
-            number: true,  // Contains 0-9
-            lower: true,  // Contains a-z
-            upper: false,  // Contains A-Z
-            punctuation: false,  // Contains common sentence punctuation
-            symbol: false,  // Contains mathematical symbols
-            other: ''  // Unicode and uncaught characters
+            number: true,         // 0-9
+            lower: true,          // a-z
+            upper: false,         // A-Z
+            punctuation: false,   // ! ' . , : ; ? & - " and space
+            symbol: false,        // @ # $ % ^ * ( ) { } [ ] > < ~ ` _ + = | /
+            other: ""             // Each remaining character, once
         }
     }
 
-The charset size is the sum of the lengths of the different charsets that the password uses.  The higher this number, the harder it is to brute force attack.  That's precisely why password policies often say "must contain one lowercase letter, one uppercase letter, one number and a symbol".
+`strengthCode` is one of these. It uses the trigraph bits, or the Shannon bits when the trigraph bits are missing or zero. The values are also available as `PasswordStrengthCode`.
 
-The strength code is based on the trigraph entropy bits when they are available and will fall back to the Shannon entropy bits.  It's one of five values:  `VERY_WEAK`, `WEAK`, `REASONABLE`, `STRONG`, and `VERY_STRONG`. The NIST scores are based on NIST Special Publication 800-63, but this is considered to not provide an accurate measurement of entropy and is included for completeness and comparison to the other algorithms.
-
-Trigraph entropy bits is discussed more [here](data/README.md).
-
-The charsets is mostly an object that has boolean values, except the `other` property.  That one is a catch-all string of the letters that were not caught and tallied into another one of the charset lists.  The list of characters in `other` is deduplicated.
-
-
-### Browser
-
-Include `lib/password-strength.js` in your project.
-
-    <script src="path/to/password-strength.js" />
-
-Next you will want to instantiate the modules and make some AJAX calls to fetch additional data and make the password strength tester more accurate and informative.  This bit of code uses jQuery, but similar code can be written for any framework.
-
-    $(function () {
-        // Create the instance that can be used immediately for strength tests
-        window.passwordStrength = new PasswordStrength();
-
-        // Add additional files that improve the results
-        $.getJSON("path/to/data/common-passwords.json", function (data) {
-            window.passwordStrength.addCommonPasswords(data);
-        });
-        $.getJSON("path/to/data/trigraphs.json", function (data) {
-            window.passwordStrength.addTrigraphMap(data);
-        });
-    });
-
-Later, to calculate the strength of a password you would use something like this:
-
-    if (window.passwordStrength) {
-        strength = window.passwordStrength.check("abcd1234");
-
-        if (strength.strengthCode.indexOf('WEAK') >= 0) {
-            alert("Your password is too weak.");
-        }
-    }
+| Code          | Bits         |
+|---------------|--------------|
+| `VERY_WEAK`   | 32 or fewer  |
+| `WEAK`        | up to 48     |
+| `REASONABLE`  | up to 64     |
+| `STRONG`      | up to 80     |
+| `VERY_STRONG` | more than 80 |
 
 
-### Node.js
+Good to Know
+------------
 
-First run `npm install --save tai-password-strength` and then your code would look a bit like this:
-
-    var taiPasswordStrength = require("tai-password-strength")
-    var strengthTester = new taiPasswordStrength.PasswordStrength();
-    var results = strengthTester.check("abcd1234");
-
-    // Add in extra files for additional checks and better results
-    strengthTester.addCommonPasswords(taiPasswordStrength.commonPasswords);
-    strengthTester.addTrigraphMap(taiPasswordStrength.trigraphs);
-    var betterResults = strengthTester.check("abcd1234");
-
-    if (betterResults.strengthCode.indexOf('WEAK') >= 0) {
-        throw new Error("Your password is too weak");
-    }
+* **Check `commonPassword` too.** It does not change `strengthCode`, and some common passwords score `REASONABLE` or better. It is `null` when there is no list.
+* **Pass a string.** `strengthCode` is `null` for an empty password and for numbers. Arrays throw a `TypeError`.
+* **Symbols at the start and end are not counted** by the trigraph score, so `Kp3#zQ9` and `Kp3#zQ9!!!` score about the same.
+* **Repeated letters score too high.** `aaaaaaaaaaaaaaaa` is `STRONG`, because the trigraph score does not notice repetition.
+* **Limit the length** of passwords on a server. Checking takes about 0.1 seconds for every million characters.
+* Passwords are never stored, logged or sent anywhere.
 
 
-[dependencies-badge]: https://img.shields.io/david/tests-always-included/password-strength.svg
-[dependencies-link]: https://david-dm.org/tests-always-included/password-strength
-[devdependencies-badge]: https://img.shields.io/david/dev/tests-always-included/password-strength.svg
-[devdependencies-link]: https://david-dm.org/tests-always-included/password-strength#info=devDependencies
-[fid-umd]: https://github.com/fidian/fid-umd
-[npm-badge]: https://img.shields.io/npm/v/tai-password-strength.svg
-[npm-link]: https://npmjs.org/package/tai-password-strength
-[travis-badge]: https://img.shields.io/travis/tests-always-included/password-strength/master.svg
-[travis-link]: http://travis-ci.org/tests-always-included/password-strength
+Development
+-----------
+
+    npm install
+    npm test
+
+`spec/fixtures/scores-1.1.3.json` holds the scores for more than 400 made-up passwords. A test fails when any of them change.
+
+
+License
+-------
+
+[MIT, plus a non-advertising clause and an acknowledgment clause](LICENSE.md).

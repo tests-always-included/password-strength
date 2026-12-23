@@ -16,7 +16,7 @@ One should never use a password in this list.  It is a collection of passwords t
 * SSH dictionary attacks
 * Honeypots that log password attempts
 
-These lists have been converted to lowercase, sorted, and deduplicated.
+These lists have been converted to lowercase, sorted, and deduplicated.  There are about 10,000 entries.  The password is converted to lowercase before it is compared, so keep the entries in your own list lowercase as well.
 
 
 `common-passwords.json`
@@ -25,7 +25,7 @@ These lists have been converted to lowercase, sorted, and deduplicated.
 This is just the text file that was converted to an array through `jq`.
 
 ```
-jq -R -s -c 'split("\n")' < common-passwords.txt > common-passwords.json
+jq -R -s -c 'rtrimstr("\n") | split("\n")' < common-passwords.txt > common-passwords.json
 ```
 
 
@@ -48,7 +48,7 @@ In this case we would use the word "Gaabucayan" and convert it to lowercase, the
 * Increment `yan` by 9
 * Increment `an_` by 9 (indicating the end of the word)
 
-Only the numbers 0-9 and letters a-z (all forced to lowercase) have been counted.  Every other character is considered an "end of character".
+Only the numbers 0-9 and letters a-z (all forced to lowercase) have been counted.  Every other character is considered the end of a word.
 
 In the JSON file you will see entries like this:
 

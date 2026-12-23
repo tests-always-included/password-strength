@@ -1,0 +1,11 @@
+{
+    "compilerOptions": {
+        "module": "node16",
+        "moduleResolution": "node16",
+        "noEmit": true,
+        "strict": true,
+        "target": "es2020",
+        "types": []
+    },
+    "files": ["usage.ts"]
+}

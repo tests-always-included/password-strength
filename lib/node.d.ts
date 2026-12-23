@@ -9,7 +9,7 @@ export class PasswordStrength {
     addCommonPasswords(passwords: string[] | string): this;
     addTrigraphMap(map: PasswordStrengthTrigraphMap): this;
     charsetGroups(password: string): { [key: string]: boolean | string };
-    charsetSize(groups: PasswordStrengthGroups): number;
+    charsetSize(groups: { [key: string]: boolean | string }): number;
     check(password: string): PasswordStrengthStatistics;
     checkCommonPasswords(password: string): boolean;
     checkTrigraph(password: string, charsetSize: number): number;
@@ -35,7 +35,7 @@ export interface PasswordStrengthStatistics {
     shannonEntropyBits: number;
     strengthCode: PasswordStrengthCode;
     trigraphEntropyBits: null | number;
-    charsets: Record<string, string | RegExp>;
+    charsets: Record<string, string | boolean>;
 }
 
 export enum PasswordStrengthCode {

@@ -2,6 +2,25 @@ CHANGELOG
 =========
 
 
+1.2.0 - 2026-12-23
+------------------
+
+The strength codes are the same as in 1.1.3 for every password.
+
+* `PasswordStrengthCode` now exists at run time, matching the TypeScript definitions (#26).
+* Passwords longer than about 160 characters get a real `trigraphEntropyBits` number instead of `Infinity`.
+* AMD loaders, such as RequireJS, receive the module. The global variable is still set for them.
+* ES modules can import `commonPasswords`, `trigraphs` and `PasswordStrengthCode` by name.
+* TypeScript: the values in `charsets` are booleans and a string, and `charsetSize()` accepts the result of `charsetGroups()`.
+* The npm package no longer has the `doc`, `example` and `spec` folders.
+
+
+1.1.3 - 2022-06-27
+------------------
+
+* Updated development dependencies. No functional changes.
+
+
 1.1.2 - 2021-03-02
 ------------------
 

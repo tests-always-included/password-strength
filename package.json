@@ -1,20 +1,20 @@
 {
     "name": "tai-password-strength",
-    "version": "1.1.2",
-    "description": "Check password strength",
+    "version": "1.2.0",
+    "description": "Estimate the strength of a password from letter patterns, entropy, and a list of common passwords",
     "author": "Christopher Tetreault",
-    "homepage": "https://github.com/tests-always-included/password-strength",
+    "homepage": "https://tests-always-included.github.io/password-strength/",
     "bugs": {
         "url": "https://github.com/tests-always-included/password-strength/issues"
     },
     "contributors": [
-        "Tyler Akins <fidian@rumkin.com> (http://rumkin.com)",
+        "Tyler Akins <fidian@rumkin.com> (https://rumkin.com)",
         "Christopher Tetreault"
     ],
     "main": "lib/node.js",
     "repository": {
         "type": "git",
-        "url": "https://github.com/tests-always-included/password-strength.git"
+        "url": "git+https://github.com/tests-always-included/password-strength.git"
     },
     "keywords": [
         "javascript",
@@ -26,17 +26,25 @@
         "trigraph"
     ],
     "devDependencies": {
-        "eslint": "^7.21.0",
-        "eslint-plugin-jasmine": "^4.1.2",
-        "fid-umd": "*",
-        "jasmine": "^3.6.4"
+        "@eslint/js": "^10.0.1",
+        "eslint": "^10.17.0",
+        "globals": "^17.15.1",
+        "jasmine": "^7.1.0",
+        "typescript": "^7.1.2"
     },
-    "license": "MIT",
+    "license": "SEE LICENSE IN LICENSE.md",
     "scripts": {
-        "clean": "rm -rf node_modules package-lock.json",
-        "jasmine": "jasmine",
         "lint": "eslint .",
-        "test": "jasmine && eslint .",
-        "umd": "fid-umd lib/*.js"
+        "test": "jasmine && npm run lint && npm run test:types",
+        "test:types": "tsc -p spec/types"
+    },
+    "types": "lib/node.d.ts",
+    "files": [
+        "CHANGELOG.md",
+        "data",
+        "lib"
+    ],
+    "engines": {
+        "node": ">=4"
     }
 }
