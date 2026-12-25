@@ -1,6 +1,6 @@
 {
     "name": "tai-password-strength",
-    "version": "1.2.0",
+    "version": "2.0.0",
     "description": "Estimate the strength of a password from letter patterns, entropy, and a list of common passwords",
     "author": "Christopher Tetreault",
     "homepage": "https://tests-always-included.github.io/password-strength/",
@@ -45,6 +45,6 @@
         "lib"
     ],
     "engines": {
-        "node": ">=4"
+        "node": ">=10"
     }
 }

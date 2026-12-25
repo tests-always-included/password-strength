@@ -59,11 +59,4 @@ describe("module wrapper", function () {
         expectWorks(PasswordStrength);
         expect(PasswordStrength()).toBeInstanceOf(PasswordStrength);
     });
-    it("works without Math.log2", function () {
-        const context = vm.createContext({});
-
-        vm.runInContext("delete Math.log2", context);
-        vm.runInContext(source, context, { filename });
-        expectWorks(context.PasswordStrength);
-    });
 });

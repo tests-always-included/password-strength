@@ -2,6 +2,24 @@ CHANGELOG
 =========
 
 
+2.0.0 - Unreleased
+------------------
+
+The scores change. See [Upgrading to 2.0](https://github.com/tests-always-included/password-strength/blob/master/docs/upgrading-to-2.0.md).
+
+* Symbols and letters outside of English count at both ends of a password (#31).
+* Repeated characters and blocks count for little (#17).
+* Runs in the alphabet and on the keyboard, such as `abcdefgh`, `qwertyuiop`, `йцукенгшщз` and `1qaz2wsx`, count for little.
+* Common passwords are always `VERY_WEAK`. Digits and symbols around them add little.
+* New `entropyBits`: the number behind `strengthCode`.
+* An emoji is one character. `charsets.other` never has half of one.
+* Alphabets have their real size, and accents count the same however they were typed.
+* `addTrigraphMap()` and `addCommonPasswords()` can be called several times, for several languages.
+* New Spanish table, and `util/build-trigraphs.js` to make others.
+* TypeScript: `strengthCode`, `commonPassword` and `charsets` can be `null`.
+* Needs Node.js 10, Chrome 64, Edge 79, Firefox 78 or Safari 11.1.
+
+
 1.2.0 - 2026-12-23
 ------------------
 

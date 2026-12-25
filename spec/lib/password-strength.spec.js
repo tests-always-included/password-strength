@@ -165,6 +165,8 @@ describe("check()", function () {
         expect(passwordStrength.check("quote")).toEqual({
             charsetSize: 26,
             commonPassword: true,
+            // Three passwords in the list
+            entropyBits: Math.log2(3),
             nistEntropyBits: 12,
             passwordLength: 5,
             shannonEntropyBits: 11.60964047443681,
@@ -185,6 +187,7 @@ describe("check()", function () {
         expect(passwordStrength.check("Quot")).toEqual({
             charsetSize: 52,
             commonPassword: false,
+            entropyBits: 18.05234113785076,
             nistEntropyBits: 10,
             passwordLength: 4,
             shannonEntropyBits: 8,

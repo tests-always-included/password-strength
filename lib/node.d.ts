@@ -4,16 +4,17 @@ export const trigraphs: PasswordStrengthTrigraphMap;
 export class PasswordStrength {
     charsets: PasswordStrengthGroups;
     commonPasswords: null | string[];
+    moreTrigraphs: PasswordStrengthTrigraphMap[];
     trigraph: null | PasswordStrengthTrigraphMap;
 
-    addCommonPasswords(passwords: string[] | string): this;
-    addTrigraphMap(map: PasswordStrengthTrigraphMap): this;
+    addCommonPasswords(passwords?: null | string[] | string): this;
+    addTrigraphMap(map?: null | PasswordStrengthTrigraphMap): this;
     charsetGroups(password: string): { [key: string]: boolean | string };
     charsetSize(groups: { [key: string]: boolean | string }): number;
     check(password: string): PasswordStrengthStatistics;
-    checkCommonPasswords(password: string): boolean;
-    checkTrigraph(password: string, charsetSize: number): number;
-    determineStrength(status: PasswordStrengthStatistics): PasswordStrengthCode;
+    checkCommonPasswords(password: string): null | boolean;
+    checkTrigraph(password: string, charsetSize: number): null | number;
+    determineStrength(status: Partial<PasswordStrengthStatistics>): PasswordStrengthCode;
     nistScore(password: string): number;
     otherChars(password: string): string;
     shannonScore(password: string): number;
@@ -29,13 +30,14 @@ export interface PasswordStrengthTrigraphMap {
 
 export interface PasswordStrengthStatistics {
     charsetSize: number;
-    commonPassword: boolean;
+    commonPassword: null | boolean;
+    entropyBits: number;
     nistEntropyBits: number;
     passwordLength: number;
     shannonEntropyBits: number;
-    strengthCode: PasswordStrengthCode;
+    strengthCode: null | PasswordStrengthCode;
     trigraphEntropyBits: null | number;
-    charsets: Record<string, string | boolean>;
+    charsets: null | Record<string, string | boolean>;
 }
 
 export enum PasswordStrengthCode {
