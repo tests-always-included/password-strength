@@ -2,7 +2,7 @@ CHANGELOG
 =========
 
 
-2.0.0 - Unreleased
+2.0.0 - 2026-12-24
 ------------------
 
 The scores change. See [Upgrading to 2.0](https://github.com/tests-always-included/password-strength/blob/master/docs/upgrading-to-2.0.md).
